@@ -12,6 +12,13 @@ import math
 ASPECT = 2.0  # a terminal cell is about twice as tall as it is wide
 RESET = "\x1b[0m"
 
+# Overlay depths, all above any geometry.  These are named because getting the
+# order wrong fails silently: text drawn *below* the panel it sits on loses
+# every cell to it, and you get an empty box with no error anywhere.
+LAYER_CHROME = 1e9       # corner labels, the reassurance
+LAYER_PANEL = 2e9        # the help panel backdrop
+LAYER_PANEL_TEXT = 3e9   # what is written on it
+
 
 # ──────────────────────────────────────────────────────────── linear algebra
 
@@ -221,11 +228,11 @@ class Canvas:
             self.ch[yi][xi] = ch
             self.fg[yi][xi] = rgb
 
-    def stamp(self, x, y, text, rgb):
+    def stamp(self, x, y, text, rgb, depth=LAYER_CHROME):
         """Overlay text above the geometry."""
         for i, c in enumerate(text):
             if c != " ":
-                self.plot(x + i, y, 1e9, c, rgb)
+                self.plot(x + i, y, depth, c, rgb)
 
     def flush(self, out, plain=False):
         buf = []

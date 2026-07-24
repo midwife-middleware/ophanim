@@ -14,6 +14,8 @@ from .core import (
     Camera,
     Canvas,
     Glyphs,
+    LAYER_PANEL,
+    LAYER_PANEL_TEXT,
     PALETTES,
     Scene,
     RESET,
@@ -23,6 +25,10 @@ from .core import (
     shade,
 )
 from .keys import Keys
+
+# Arrow glyphs are substituted in --ascii mode; a terminal that cannot draw
+# the plumage cannot draw these either.
+ASCII_KEYS = {"← →": "left/rt", "↑ ↓": "up/down"}
 
 HELP = (
     ("space", "hold still / resume"),
@@ -90,17 +96,17 @@ def compose(cv, st, t, gl):
     form.draw(scene)
 
     if st.chrome:
-        chrome(cv, st, pal, t, flash)
+        chrome(cv, st, pal, t, flash, gl)
     if st.show_help:
-        help_overlay(cv, pal)
+        help_overlay(cv, pal, gl)
     return scene
 
 
-def chrome(cv, st, pal, t, flash):
+def chrome(cv, st, pal, t, flash, gl):
     faint = dim(shade(pal.text, 0.28), 1.0)
     bright = shade(pal.text, 0.92)
     cv.stamp(2, 1, "ophanim", faint)
-    right = "%s · %s" % (st.form, st.palette)
+    right = "%s %s %s" % (st.form, "-" if gl.ascii_only else "·", st.palette)
     cv.stamp(cv.w - len(right) - 2, 1, right, faint)
 
     pulse = 0.55 + 0.45 * math.sin(t * 0.8)
@@ -116,19 +122,21 @@ def chrome(cv, st, pal, t, flash):
         cv.stamp(cv.w - 8, cv.h - 2, "held", faint)
 
 
-def help_overlay(cv, pal):
+def help_overlay(cv, pal, gl):
     bright = shade(pal.text, 0.95)
     faint = shade(pal.text, 0.45)
-    w = 30
+    w, pad = 30, 3
     x = (cv.w - w) // 2
     y = max(1, (cv.h - len(HELP) - 4) // 2)
-    for row in range(len(HELP) + 3):
-        for col in range(w + 2):
-            cv.plot(x - 1 + col, y - 1 + row, 2e9, " ", (0, 0, 0))
-    cv.stamp(x, y, "keys", faint)
+    for row in range(len(HELP) + 4):
+        for col in range(w + pad * 2):
+            cv.plot(x - pad + col, y - 2 + row, LAYER_PANEL, " ", (0, 0, 0))
+    cv.stamp(x, y, "keys", faint, LAYER_PANEL_TEXT)
     for i, (k, what) in enumerate(HELP):
-        cv.stamp(x, y + 2 + i, k.ljust(8), bright)
-        cv.stamp(x + 9, y + 2 + i, what, faint)
+        if gl.ascii_only:
+            k = ASCII_KEYS.get(k, k)
+        cv.stamp(x, y + 2 + i, k.ljust(8), bright, LAYER_PANEL_TEXT)
+        cv.stamp(x + 9, y + 2 + i, what, faint, LAYER_PANEL_TEXT)
 
 
 def handle(keys, st, out):

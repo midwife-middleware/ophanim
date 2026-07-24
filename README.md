@@ -122,6 +122,17 @@ The faces in `cherub` are ASCII masks you can edit directly. `#` is flesh, which
 is to say eyes; `.` is a dim edge; `+` is mane or plumage; anything else is
 drawn literally, which is how the ox got horns.
 
+## Tests
+
+```sh
+python tests/smoke.py
+```
+
+Plain asserts, no pytest, no dependencies. They exist because the two bugs
+found after publishing were both *silent* — a help panel that drew its own
+backdrop on top of its text, and `--ascii` mode leaking a `·` from the corner
+chrome. Neither raised anything; both just looked slightly wrong.
+
 ## How it works
 
 - `core.py` — 3×3 matrices, a z-buffered character canvas, a perspective camera,
