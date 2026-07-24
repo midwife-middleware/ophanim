@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ophanim"
+version = "1.16.18"          # Ezekiel 1:16-18
+description = "Wheels within wheels, full of eyes round about. In your terminal."
+readme = "README.md"
+requires-python = ">=3.8"
+dependencies = []            # it needs nothing; it was not made
+license = { text = "MIT" }
+keywords = ["ophanim", "seraphim", "merkabah", "terminal", "ansi", "ascii-art", "ꙮ"]
+classifiers = [
+    "Environment :: Console",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Artistic Software",
+    "Topic :: Multimedia :: Graphics",
+]
+
+[project.scripts]
+ophanim = "ophanim.cli:main"
+
+[tool.setuptools]
+packages = ["ophanim", "ophanim.forms"]
