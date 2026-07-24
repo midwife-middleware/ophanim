@@ -12,6 +12,8 @@ python -m ophanim
 
 Press `?` for keys, `q` to look away.
 
+![the merkabah, turning](docs/demo.gif)
+
 ---
 
 ## The bestiary
@@ -27,6 +29,8 @@ python -m ophanim <form>
 | `seraph` | six wings, and the wings full of eyes (Isaiah 6:2) |
 | `cherub` | the face of a man, a lion, an ox, an eagle (Ezekiel 1:10) |
 | `host` | whither the spirit was to go, they went (Ezekiel 1:12) |
+
+![the five forms](docs/bestiary.png)
 
 Five palettes: `beryl` (default), `sapphire`, `ember`, `bone`, `storm`.
 `python -m ophanim --list` prints them with their citations.
@@ -109,6 +113,8 @@ python tools/preview.py pillar --serve
 ```
 
 That renders to an HTML page with real 24-bit colour and serves it locally.
+`python tools/record.py pillar -o out.gif` will record one, and `--sheet`
+rebuilds the contact sheet above.
 Designing against a monochrome terminal dump will mislead you — the wings in
 this repo spent two revisions looking like brickwork before anyone noticed.
 
@@ -124,6 +130,9 @@ drawn literally, which is how the ox got horns.
 - `keys.py` — raw non-blocking keyboard; degrades to a no-op when stdin is not a
   terminal, so piping still works.
 - `cli.py` — argument parsing, the main loop, and the controls.
+- `tools/` — a preview server and a GIF recorder. These are the only things in
+  the repo with dependencies: Pillow, and ffmpeg if you have it (its palette is
+  much better than Pillow's; the recorder falls back gracefully if you don't).
 
 Depth drives everything: glyph density, palette position, and z-buffer priority
 all come from one projected `lit` value. Roughly 2–5 ms per frame at 120×40, so
